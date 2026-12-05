@@ -8,6 +8,7 @@ jobs:
   call_resuable:
     uses: ./.github/workflows/reusable-build-test.yml
     with:
+        node_version:'20'
         run_tests: true  
   
   pr-comment:  
