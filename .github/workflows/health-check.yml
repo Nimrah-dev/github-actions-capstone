@@ -1,0 +1,39 @@
+name: healthcheck
+on:
+  workflow_dispatch: 
+  schedule:
+    - cron: '0 */12 * * *'
+
+jobs:
+  health-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: pulling docker image
+        run: docker pull ${{ secrets.DOCKER_USERNAME }}/github-actions-capstone:latest
+
+      - name: run container
+        run: docker run -d -p 3000:3000 --name health-test ${{ secrets.DOCKER_USERNAME }}/github-actions-capstone:latest
+
+      - name: health endpoints
+        id: health
+        run: |
+            sleep 5 && response=$(curl -s http://localhost:3000/health)
+            if [ "$response" == '{"status":"ok"}' ]; then
+            echo "test=passed"  >> "$GITHUB_OUTPUT"
+            else
+            echo "test=failed" >> "$GITHUB_OUTPUT"
+            exit 1
+            fi
+
+      - name: stopping and removing the container
+        if: always()
+        run: docker stop health-test && docker rm health-test
+
+      - name: creating summary
+        if: always()
+        run: |
+          echo "## Health Check Report" >> $GITHUB_STEP_SUMMARY
+          echo "- Image: ${{ secrets.DOCKER_USERNAME }}/github-actions-capstone:latest" >> $GITHUB_STEP_SUMMARY
+          echo "- Status:  ${{ steps.health.outputs.test }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Time: $(date)" >> $GITHUB_STEP_SUMMARY
+        
