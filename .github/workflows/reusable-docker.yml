@@ -1,3 +1,4 @@
+
 name: docker build & push
 
 on:
@@ -7,46 +8,53 @@ on:
         description: image name
         type: string
         required: true
-      tag:  
-        description: image tag  
+      tag:
+        description: image tag
         type: string
         required: true
+
     secrets:
-       docker_username:
-          required: true
-       docker_token:
-          required: true
-    outputs: 
+      docker_username:
+        required: true
+      docker_token:
+        required: true
+
+    outputs:
       image_url:
         description: getting the image url
         value: ${{ jobs.build-and-push.outputs.image_url }}
 
 jobs:
-   build-and-push:
-       runs-on: ubuntu-latest
-       outputs:
-         image_url: ${{steps.url.outputs.image_url}}
+  build-and-push:
+    runs-on: ubuntu-latest
 
-       steps:
-        - name: Check out the code
-          uses: actions/checkout@v4
+    outputs:
+      image_url: ${{ steps.url.outputs.image_url }}
 
-        - name: login into docker
-          uses: docker/login-action@v3
-          with:
-            username: ${{ secrets.docker_username }}
-            password: ${{ secrets.docker_token }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
 
-        - name: build and push the image
-          id: image
-          uses: docker/build-push-action@v6
-          with:
-            context: .
-            push: true
-            tags: |
-              ${{ secrets.docker_username}}/${{inputs.image_name}}:${{ inputs.tag}}
+      - name: Login into Docker
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.docker_username }}
+          password: ${{ secrets.docker_token }}
 
-        - name: image path
-          id: url
-          run: echo "image_url=${{ secrets.docker_username }}/${{ inputs.image_name }}:${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
-            
+      - name: Generate short SHA
+        id: sha
+        run: echo "short_sha=$(echo $GITHUB_SHA | cut -c1-7)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push the image
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.docker_username }}/${{ inputs.image_name }}:${{ inputs.tag }}
+            ${{ secrets.docker_username }}/${{ inputs.image_name }}:sha-${{ steps.sha.outputs.short_sha }}
+
+      - name: Set image URL
+        id: url
+        run: echo "image_url=${{ secrets.docker_username }}/${{ inputs.image_name }}:${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
