@@ -6,8 +6,9 @@ A small Express app used to practice GitHub Actions: reusable workflows, a pull 
 
 | Endpoint | Response |
 |---|---|
-| `GET /` | A greeting message |
+| `GET /` | A status page |
 | `GET /health` | `{ "status": "ok" }` |
+| `GET /api/info` | Name, version, commit, Node version and uptime |
 
 ## Run locally
 
