@@ -10,7 +10,7 @@ A small Express app used to practice GitHub Actions: reusable workflows, a pull 
 | `GET /health` | `{ "status": "ok" }` |
 | `GET /api/info` | Name, version, commit, Node version and uptime |
 
-## Run locally
+## Run locallyyy
 
 ```bash
 npm install
