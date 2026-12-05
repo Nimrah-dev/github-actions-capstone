@@ -1,0 +1,13 @@
+{
+  "name": "github-actions-capstone",
+  "version": "1.0.0",
+  "description": "Small Express app used to practice GitHub Actions",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

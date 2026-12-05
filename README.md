@@ -1,0 +1,18 @@
+# GitHub Actions Capstone
+
+A small Express app used to practice GitHub Actions: reusable workflows, a pull request pipeline, a main branch pipeline that builds and pushes a Docker image, and a scheduled health check.
+
+## Endpoints
+
+| Endpoint | Response |
+|---|---|
+| `GET /` | A greeting message |
+| `GET /health` | `{ "status": "ok" }` |
+
+## Run locally
+
+```bash
+npm install
+npm test
+npm start
+```
